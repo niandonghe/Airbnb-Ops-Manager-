@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Airbnb Ops Manager · 运营管理器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            foreground: { 100:'#fffbf8',150:'#f8f4f1',200:'#efeae7',250:'#e2ddd9',300:'#cfc9c5',350:'#b3ada8',400:'#98918b',450:'#746d68',550:'#635c57',600:'#5a544f',650:'#4c4642',700:'#3f3935',750:'#322d29',800:'#272320',850:'#1d1a17',900:'#14110e' },
+            background: { 100:'#fffbf8',150:'#f8f4f1',200:'#efeae7',250:'#e2ddd9',300:'#cfc9c5',350:'#b3ada8',400:'#98918b',450:'#746d68' },
+            accent: { 100:'#fff7f6',150:'#ffedeb',200:'#ffe4e1',250:'#ffccc7',300:'#ffb5ae',350:'#f98981',400:'#e7615b',450:'#cc3a38',550:'#ac1922',600:'#9d1920',650:'#821b1e',700:'#6b171b',750:'#561318',800:'#420f13',850:'#300b0e',900:'#20080a' },
+            stroke: { 100:'#fffbf8',150:'#fff3ea',200:'#f6e8dd',250:'#ebdbce',300:'#dac6b7',350:'#c1a996',400:'#a88c76',450:'#87674e',550:'#745740',600:'#6a4f39',650:'#59422f',700:'#493626' },
+            muted: { 100:'#fffbf8',150:'#fff3ea',200:'#f6e8dd',250:'#ebdbce',300:'#dac6b7',350:'#c1a996',400:'#a88c76',450:'#87674e',550:'#745740',600:'#6a4f39',650:'#59422f',700:'#493626',750:'#3a2a1e',800:'#2d2117',850:'#221811',900:'#17100a' },
+            'system-green': { 200:'#baeec0',300:'#97dfa1',350:'#6cc57b',400:'#32ad52',550:'#01712b',600:'#016826',750:'#093815' },
+            'system-red': { 200:'#ffe4e1',300:'#ffb5ae',350:'#f98981',400:'#e7615b',550:'#ac1922',600:'#9d1920',650:'#821b1e' },
+            'system-yellow': { 100:'#fffbf4',300:'#f3c357',350:'#d6a632',600:'#6c5001' },
+            'system-orange': { 100:'#fffbf8',300:'#ffba81',350:'#ed974a',400:'#d57702',550:'#8a4b01',650:'#6b3900' },
+            'system-blue': { 100:'#f5f8fd',200:'#dbeafe',300:'#adcaf6',350:'#7eaae9',400:'#5489d6',550:'#2f5ea3',600:'#274f8c',750:'#1e3a8a' },
+            'system-teal': { 100:'#effefb',200:'#ccf5ed',300:'#88e5d3',350:'#52d1b9',400:'#26b89d',550:'#138770',600:'#0f7561',750:'#094d40' },
+            'system-purple': { 100:'#f9f7fd',200:'#ece3f6',300:'#d4c0ec',350:'#b995dd',400:'#9c6ac9',550:'#6f3da0',600:'#603489',750:'#402360' },
+            coral: { 50:'#fff1f0', 100:'#ffe4e1', 200:'#ffccc7', 300:'#ffb5ae', 400:'#FF5A5F', 500:'#e04e52', 600:'#c43a3e', 700:'#a02a2e', 800:'#7c1e22', 900:'#581216' }
+          },
+          fontFamily: { sans: ['Inter','sans-serif'] },
+          borderRadius: { '3xl':'1.25rem','4xl':'1.5rem','5xl':'1.75rem','6xl':'2rem' }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <style>
+    :root {
+      --coral: #FF5A5F;
+      --coral-hover: #e04e52;
+      --coral-light: #fff1f0;
+      --dark: #222;
+      --navy: #1a1a2e;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; color: var(--dark); background: #f8f4f1; }
+    .tab-active { border-bottom: 3px solid var(--coral); color: var(--coral); font-weight: 600; }
+    .tab-btn-nav { transition: all 0.15s ease; }
+    .tab-btn-nav:hover { color: var(--coral); }
+    .task-done { text-decoration: line-through; opacity: 0.5; }
+    .chat-bubble-guest { background: #efeae7; border-radius: 18px 18px 18px 4px; }
+    .chat-bubble-host { background: var(--coral); color: white; border-radius: 18px 18px 4px 18px; }
+    .bar-chart-bar { transition: height 0.5s ease; border-radius: 6px 6px 0 0; }
+    .bar-chart-bar:hover { filter: brightness(1.1); }
+    .slide-panel { transform: translateX(100%); transition: transform 0.3s ease; }
+    .slide-panel.open { transform: translateX(0); }
+    .modal-overlay { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .toast { transform: translateY(100px); opacity: 0; transition: all 0.3s ease; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toggle-switch { width: 44px; height: 24px; border-radius: 12px; position: relative; cursor: pointer; transition: background 0.2s; }
+    .toggle-switch .toggle-knob { width: 20px; height: 20px; border-radius: 50%; background: white; position: absolute; top: 2px; left: 2px; transition: transform 0.2s; }
+    .toggle-switch.active .toggle-knob { transform: translateX(20px); }
+    .progress-bar-fill { transition: width 0.5s ease; }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(20,17,14,0.08); }
+    .kpi-card { transition: all 0.2s ease; }
+    .chip { cursor: pointer; transition: all 0.15s ease; }
+    .chip:hover { filter: brightness(0.95); transform: scale(1.02); }
+    .unread-badge { min-width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
+    input:focus, textarea:focus, select:focus { outline: none; box-shadow: 0 0 0 2px rgba(255,90,95,0.2); border-color: var(--coral); }
+    .skeleton-pulse { animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+    @media (max-width: 767px) {
+      .kpi-grid { grid-template-columns: 1fr 1fr !important; }
+      .two-col { grid-template-columns: 1fr !important; }
+      .chat-split { grid-template-columns: 1fr !important; }
+      .clean-grid-cols { grid-template-columns: 1fr !important; overflow-x: auto; }
+    }
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr !important; }
+    }
+    .day-strip::-webkit-scrollbar { display: none; }
+    .day-strip { -ms-overflow-style: none; scrollbar-width: none; }
+    .zh { font-size: 0.72em; color: #98918b; display: block; line-height: 1.4; }
+    .zh-inline { font-size: 0.8em; color: #98918b; }
+  </style>
+</head>
+<body data-id="0" class="min-h-screen bg-background-150">
+  <app-icon data-id="1" hidden data-icon="home" data-palette="Red"></app-icon>
+
+  <!-- TOAST -->
+  <div data-id="2" id="toast" class="toast fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-foreground-850 text-foreground-100 px-5 py-3 rounded-xl text-sm font-medium shadow-lg flex items-center gap-2">
+    <i data-id="3" data-lucide="check-circle" class="w-4 h-4"></i>
+    <span data-id="4" id="toast-msg">Action completed · 操作完成</span>
+  </div>
+
+  <!-- HEADER -->
+  <header data-id="5" class="bg-background-100 border-b border-stroke-200/30 sticky top-0 z-50">
+    <div data-id="6" class="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between">
+      <div data-id="7" class="flex items-center gap-3">
+        <div data-id="8" class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:var(--coral);">
+          <svg data-id="9" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path data-id="10" d="M12 21c-1.5-1.5-6-5.5-8-9a5 5 0 0 1 8-4.5A5 5 0 0 1 20 12c-2 3.5-6.5 7.5-8 9z"/></svg>
+        </div>
+        <div data-id="11">
+          <h1 data-id="12" class="text-lg md:text-xl font-bold text-foreground-900 leading-tight">Airbnb Ops Manager</h1>
+          <span data-id="13" class="text-[10px] text-foreground-400">运营管理器</span>
+        </div>
+      </div>
+      <div data-id="14" class="hidden md:flex items-center gap-3">
+        <span data-id="15" class="text-sm text-foreground-450"><i data-id="16" data-lucide="calendar" class="w-4 h-4 inline mr-1"></i>Monday, Aug 24, 2026 · 2026年8月24日 周一</span>
+      </div>
+      <div data-id="17" class="flex items-center gap-2">
+        <button data-id="18" id="add-property-btn" class="hidden md:flex items-center gap-1.5 text-sm font-medium text-white px-4 py-2 rounded-xl" style="background:var(--coral);">
+          <i data-id="19" data-lucide="plus" class="w-4 h-4"></i> Add Property <span data-id="20" class="zh-inline">添加房源</span>
+        </button>
+        <button data-id="21" id="notif-bell" class="relative p-2 rounded-xl hover:bg-background-200 transition">
+          <i data-id="22" data-lucide="bell" class="w-5 h-5 text-foreground-600"></i>
+          <span data-id="23" class="absolute -top-0.5 -right-0.5 unread-badge bg-accent-450 text-white text-[10px] font-bold rounded-full px-1">3</span>
+        </button>
+        <button data-id="24" id="mobile-menu-btn" class="md:hidden p-2 rounded-xl hover:bg-background-200">
+          <i data-id="25" data-lucide="menu" class="w-5 h-5 text-foreground-700"></i>
+        </button>
+      </div>
+    </div>
+    <!-- TABS -->
+    <div data-id="26" class="max-w-7xl mx-auto px-4 md:px-6">
+      <nav data-id="27" class="hidden md:flex gap-1 overflow-x-auto" id="desktop-tabs">
+        <button data-id="28" class="tab-btn-nav tab-active px-4 py-3 text-sm whitespace-nowrap flex items-center gap-1.5" data-tab="dashboard">
+          <i data-id="29" data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard 仪表盘
+        </button>
+        <button data-id="30" class="tab-btn-nav px-4 py-3 text-sm text-foreground-450 whitespace-nowrap flex items-center gap-1.5" data-tab="reservations">
+          <i data-id="31" data-lucide="calendar-days" class="w-4 h-4"></i> Reservations 预订
+        </button>
+        <button data-id="32" class="tab-btn-nav px-4 py-3 text-sm text-foreground-450 whitespace-nowrap flex items-center gap-1.5" data-tab="cleaning">
+          <i data-id="33" data-lucide="sparkles" class="w-4 h-4"></i> Cleaning 保洁
+        </button>
+        <button data-id="34" class="tab-btn-nav px-4 py-3 text-sm text-foreground-450 whitespace-nowrap flex items-center gap-1.5" data-tab="messages">
+          <i data-id="35" data-lucide="message-circle" class="w-4 h-4"></i> Messages 消息
+        </button>
+        <button data-id="36" class="tab-btn-nav px-4 py-3 text-sm text-foreground-450 whitespace-nowrap flex items-center gap-1.5" data-tab="listings">
+          <i data-id="37" data-lucide="clipboard-list" class="w-4 h-4"></i> Listings 房源
+        </button>
+      </nav>
+      <!-- Mobile tab bar -->
+      <nav data-id="38" class="flex md:hidden gap-0.5 overflow-x-auto pb-1 day-strip" id="mobile-tabs">
+        <button data-id="39" class="tab-btn-nav tab-active px-3 py-2.5 text-xs whitespace-nowrap flex items-center gap-1" data-tab="dashboard">
+          <i data-id="40" data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard 仪表盘
+        </button>
+        <button data-id="41" class="tab-btn-nav px-3 py-2.5 text-xs text-foreground-450 whitespace-nowrap flex items-center gap-1" data-tab="reservations">
+          <i data-id="42" data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Reservations 预订
+        </button>
+        <button data-id="43" class="tab-btn-nav px-3 py-2.5 text-xs text-foreground-450 whitespace-nowrap flex items-center gap-1" data-tab="cleaning">
+          <i data-id="44" data-lucide="sparkles" class="w-3.5 h-3.5"></i> Cleaning 保洁
+        </button>
+        <button data-id="45" class="tab-btn-nav px-3 py-2.5 text-xs text-foreground-450 whitespace-nowrap flex items-center gap-1" data-tab="messages">
+          <i data-id="46" data-lucide="message-circle" class="w-3.5 h-3.5"></i> Messages 消息
+        </button>
+        <button data-id="47" class="tab-btn-nav px-3 py-2.5 text-xs text-foreground-450 whitespace-nowrap flex items-center gap-1" data-tab="listings">
+          <i data-id="48" data-lucide="clipboard-list" class="w-3.5 h-3.5"></i> Listings 房源
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MOBILE MENU -->
+  <nav data-id="49" id="mobile-menu" class="hidden fixed inset-0 bg-background-100 z-[60] flex flex-col p-5">
+    <div data-id="50" class="flex justify-between items-center mb-6">
+      <h2 data-id="51" class="text-lg font-bold text-foreground-900">Menu · 菜单</h2>
+      <button data-id="52" id="mobile-menu-close" class="p-2"><i data-id="53" data-lucide="x" class="w-6 h-6 text-foreground-700"></i></button>
+    </div>
+    <p data-id="54" class="text-sm text-foreground-450 mb-4"><i data-id="55" data-lucide="calendar" class="w-4 h-4 inline mr-1"></i>Monday, Aug 24, 2026 · 2026年8月24日 周一</p>
+    <button data-id="56" class="flex items-center gap-2 w-full text-white px-4 py-3 rounded-xl mb-4 font-medium" style="background:var(--coral);" id="mob-add-prop">
+      <i data-id="57" data-lucide="plus" class="w-5 h-5"></i> Add Property · 添加房源
+    </button>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main data-id="58" class="max-w-7xl mx-auto px-4 md:px-6 py-6">
+
+    <!-- ========== DASHBOARD TAB ========== -->
+    <section data-id="59" id="tab-dashboard" class="tab-content">
+      <!-- KPI Cards -->
+      <div data-id="60" class="kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div data-id="61" class="kpi-card bg-background-100 rounded-2xl p-5">
+          <div data-id="62" class="flex items-center justify-between mb-3">
+            <span data-id="63" class="text-xs font-medium uppercase tracking-wide text-foreground-450">Tonight's Check-ins<span data-id="64" class="zh">今晚入住</span></span>
+            <i data-id="65" data-lucide="log-in" class="w-4 h-4 text-system-green-400"></i>
+          </div>
+          <p data-id="66" class="text-3xl font-bold text-foreground-900 tabular-nums">2</p>
+          <p data-id="67" class="text-xs text-system-green-550 mt-1 flex items-center gap-1"><i data-id="68" data-lucide="trending-up" class="w-3 h-3"></i> Johnson, Chen</p>
+        </div>
+        <div data-id="69" class="kpi-card bg-background-100 rounded-2xl p-5">
+          <div data-id="70" class="flex items-center justify-between mb-3">
+            <span data-id="71" class="text-xs font-medium uppercase tracking-wide text-foreground-450">Tonight's Check-outs<span data-id="72" class="zh">今晚退房</span></span>
+            <i data-id="73" data-lucide="log-out" class="w-4 h-4 text-system-blue-400"></i>
+          </div>
+          <p data-id="74" class="text-3xl font-bold text-foreground-900 tabular-nums">1</p>
+          <p data-id="75" class="text-xs text-foreground-450 mt-1">Martinez family · Martinez 家庭</p>
+        </div>
+        <div data-id="76" class="kpi-card bg-background-100 rounded-2xl p-5">
+          <div data-id="77" class="flex items-center justify-between mb-3">
+            <span data-id="78" class="text-xs font-medium uppercase tracking-wide text-foreground-450">Occupancy Rate<span data-id="79" class="zh">入住率</span></span>
+            <i data-id="80" data-lucide="bar-chart-3" class="w-4 h-4 text-accent-400"></i>
+          </div>
+          <p data-id="81" class="text-3xl font-bold text-foreground-900 tabular-nums">78%</p>
+          <div data-id="82" class="w-full h-2 bg-background-200 rounded-full mt-2"><div data-id="83" class="h-2 rounded-full progress-bar-fill" style="width:78%;background:var(--coral);"></div></div>
+        </div>
+        <div data-id="84" class="kpi-card bg-background-100 rounded-2xl p-5" style="border-left:3px solid var(--coral);">
+          <div data-id="85" class="flex items-center justify-between mb-3">
+            <span data-id="86" class="text-xs font-medium uppercase tracking-wide text-foreground-450">Pending Messages<span data-id="87" class="zh">待回消息</span></span>
+            <i data-id="88" data-lucide="message-circle" class="w-4 h-4" style="color:var(--coral);"></i>
+          </div>
+          <p data-id="89" class="text-3xl font-bold tabular-nums" style="color:var(--coral);">3</p>
+          <p data-id="90" class="text-xs text-foreground-450 mt-1">2 need urgent reply · 2条需紧急回复</p>
+        </div>
+      </div>
+
+      <!-- Two-column: Tasks + Calendar -->
+      <div data-id="91" class="two-col grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Today's Tasks -->
+        <div data-id="92" class="bg-background-100 rounded-2xl p-5">
+          <div data-id="93" class="flex items-center justify-between mb-4">
+            <h2 data-id="94" class="text-lg font-semibold text-foreground-800">Today's Tasks · <span data-id="95" class="text-sm text-foreground-450">今日任务</span></h2>
+            <span data-id="96" id="tasks-count" class="text-xs font-medium text-foreground-450">0/5 done · 已完成</span>
+          </div>
+          <ul data-id="97" id="task-list" class="space-y-2 mb-4"></ul>
+          <div data-id="98" class="flex gap-2">
+            <input data-id="99" id="new-task-input" type="text" placeholder="Add a new task · 添加新任务..." class="flex-1 bg-background-200 rounded-xl px-4 py-2.5 text-sm border-none focus:bg-background-100">
+            <button data-id="100" id="add-task-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-white flex items-center gap-1" style="background:var(--coral);">
+              <i data-id="101" data-lucide="plus" class="w-4 h-4"></i> Add 添加
+            </button>
+          </div>
+        </div>
+
+        <!-- Upcoming Reservations Strip -->
+        <div data-id="102" class="bg-background-100 rounded-2xl p-5">
+          <h2 data-id="103" class="text-lg font-semibold text-foreground-800 mb-4">Upcoming Reservations · <span data-id="104" class="text-sm text-foreground-450">即将到来的预订</span></h2>
+          <div data-id="105" class="day-strip flex gap-3 overflow-x-auto pb-2" id="day-strip"></div>
+          <div data-id="106" class="mt-4 pt-4 border-t border-stroke-200/20">
+            <h3 data-id="107" class="text-sm font-medium text-foreground-600 mb-2">Today's Activity · <span data-id="108" class="text-xs text-foreground-400">今日动态</span></h3>
+            <div data-id="109" class="space-y-2">
+              <div data-id="110" class="flex items-center gap-2 text-sm"><span data-id="111" class="w-2.5 h-2.5 rounded-full bg-system-green-400"></span><span data-id="112" class="text-foreground-700">Check-in 入住: Johnson Family → Cozy Loft Downtown</span></div>
+              <div data-id="113" class="flex items-center gap-2 text-sm"><span data-id="114" class="w-2.5 h-2.5 rounded-full bg-system-green-400"></span><span data-id="115" class="text-foreground-700">Check-in 入住: Mike Chen → Mountain Cabin Getaway</span></div>
+              <div data-id="116" class="flex items-center gap-2 text-sm"><span data-id="117" class="w-2.5 h-2.5 rounded-full bg-accent-400"></span><span data-id="118" class="text-foreground-700">Check-out 退房: Sarah Martinez → Beach House Retreat</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Revenue Chart -->
+      <div data-id="119" class="bg-background-100 rounded-2xl p-5">
+        <div data-id="120" class="flex items-center justify-between mb-4">
+          <h2 data-id="121" class="text-lg font-semibold text-foreground-800">Revenue This Week · <span data-id="122" class="text-sm text-foreground-450">本周收入</span></h2>
+          <span data-id="123" class="text-sm font-medium tabular-nums" style="color:var(--coral);">$4,285 total · 合计</span>
+        </div>
+        <div data-id="124" class="flex items-end justify-between gap-2 md:gap-4" style="height:180px;" id="revenue-chart"></div>
+        <div data-id="125" class="flex justify-between mt-2 text-xs text-foreground-450">
+          <span data-id="126">Mon 周一</span><span data-id="127">Tue 周二</span><span data-id="128">Wed 周三</span><span data-id="129">Thu 周四</span><span data-id="130">Fri 周五</span><span data-id="131">Sat 周六</span><span data-id="132">Sun 周日</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== RESERVATIONS TAB ========== -->
+    <section data-id="133" id="tab-reservations" class="tab-content hidden">
+      <!-- Filters -->
+      <div data-id="134" class="flex flex-col md:flex-row gap-3 mb-5">
+        <div data-id="135" class="flex-1 relative">
+          <i data-id="136" data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-foreground-400"></i>
+          <input data-id="137" id="res-search" type="text" placeholder="Search guest · 搜索宾客..." class="w-full bg-background-100 rounded-xl pl-10 pr-4 py-2.5 text-sm border border-stroke-200/30">
+        </div>
+        <select data-id="138" id="res-filter-property" class="bg-background-100 rounded-xl px-4 py-2.5 text-sm border border-stroke-200/30 text-foreground-700">
+          <option data-id="139" value="">All Properties · 所有房源</option>
+          <option data-id="140" value="Cozy Loft Downtown">Cozy Loft Downtown</option>
+          <option data-id="141" value="Beach House Retreat">Beach House Retreat</option>
+          <option data-id="142" value="Mountain Cabin Getaway">Mountain Cabin Getaway</option>
+        </select>
+        <select data-id="143" id="res-filter-status" class="bg-background-100 rounded-xl px-4 py-2.5 text-sm border border-stroke-200/30 text-foreground-700">
+          <option data-id="144" value="">All Status · 所有状态</option>
+          <option data-id="145" value="Confirmed">Upcoming · 即将入住</option>
+          <option data-id="146" value="Active">Active · 入住中</option>
+          <option data-id="147" value="Completed">Completed · 已完成</option>
+          <option data-id="148" value="Cancelled">Cancelled · 已取消</option>
+        </select>
+        <button data-id="149" id="add-res-btn" class="flex items-center gap-1.5 text-sm font-medium text-white px-4 py-2.5 rounded-xl whitespace-nowrap" style="background:var(--coral);">
+          <i data-id="150" data-lucide="plus" class="w-4 h-4"></i> Add Reservation · 添加预订
+        </button>
+      </div>
+      <!-- Table -->
+      <div data-id="151" class="bg-background-100 rounded-2xl overflow-hidden">
+        <div data-id="152" class="overflow-x-auto">
+          <table data-id="153" class="w-full text-left text-sm">
+            <thead data-id="154" class="bg-background-200 text-xs font-medium uppercase tracking-wide text-foreground-450">
+              <tr data-id="155">
+                <th data-id="156" class="px-4 py-3">Guest · 宾客</th>
+                <th data-id="157" class="px-4 py-3">Property · 房源</th>
+                <th data-id="158" class="px-4 py-3">Check-in · 入住</th>
+                <th data-id="159" class="px-4 py-3">Check-out · 退房</th>
+                <th data-id="160" class="px-4 py-3 text-right">Nights · 晚数</th>
+                <th data-id="161" class="px-4 py-3 text-right">Revenue · 收入</th>
+                <th data-id="162" class="px-4 py-3 text-center">Status · 状态</th>
+                <th data-id="163" class="px-4 py-3 text-center">Actions · 操作</th>
+              </tr>
+            </thead>
+            <tbody data-id="164" id="res-table-body" class="divide-y divide-stroke-200/20"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reservation Detail Slide Panel -->
+    <div data-id="165" id="res-detail-panel" class="slide-panel fixed top-0 right-0 h-full w-full md:w-[420px] bg-background-100 z-[55] shadow-2xl overflow-y-auto">
+      <div data-id="166" class="p-5">
+        <div data-id="167" class="flex items-center justify-between mb-5">
+          <h2 data-id="168" class="text-lg font-semibold text-foreground-800">Reservation Details · <span data-id="169" class="text-sm text-foreground-450">预订详情</span></h2>
+          <button data-id="170" id="close-res-detail" class="p-2 rounded-xl hover:bg-background-200"><i data-id="171" data-lucide="x" class="w-5 h-5 text-foreground-600"></i></button>
+        </div>
+        <div data-id="172" id="res-detail-content"></div>
+      </div>
+    </div>
+    <div data-id="173" id="res-detail-overlay" class="modal-overlay fixed inset-0 bg-foreground-900/30 z-[54]"></div>
+
+    <!-- Add Reservation Modal -->
+    <div data-id="174" id="add-res-modal" class="modal-overlay fixed inset-0 bg-foreground-900/40 z-[56] flex items-center justify-center p-4">
+      <div data-id="175" class="bg-background-100 rounded-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+        <div data-id="176" class="flex items-center justify-between mb-5">
+          <h2 data-id="177" class="text-lg font-semibold text-foreground-800">New Reservation · <span data-id="178" class="text-sm text-foreground-450">新增预订</span></h2>
+          <button data-id="179" id="close-add-res" class="p-2 rounded-xl hover:bg-background-200"><i data-id="180" data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div data-id="181" class="space-y-4">
+          <div data-id="182"><label data-id="183" class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Guest Name · 宾客姓名</label><input data-id="184" id="nr-name" type="text" placeholder="Enter guest name · 输入宾客姓名" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"></div>
+          <div data-id="185"><label data-id="186" class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Property · 房源</label>
+            <select data-id="187" id="nr-property" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm">
+              <option data-id="188">Cozy Loft Downtown</option><option data-id="189">Beach House Retreat</option><option data-id="190">Mountain Cabin Getaway</option>
+            </select>
+          </div>
+          <div data-id="191" class="grid grid-cols-2 gap-3">
+            <div data-id="192"><label data-id="193" class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Check-in · 入住日期</label><input data-id="194" id="nr-checkin" type="date" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"></div>
+            <div data-id="195"><label data-id="196" class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Check-out · 退房日期</label><input data-id="197" id="nr-checkout" type="date" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"></div>
+          </div>
+          <div data-id="198"><label data-id="199" class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Nightly Rate ($) · 每晚价格</label><input data-id="200" id="nr-rate" type="number" value="185" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"></div>
+          <div data-id="201"><label data-id="202" class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Notes · 备注</label><textarea data-id="203" id="nr-notes" rows="2" placeholder="Special requests · 特殊需求..." class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"></textarea></div>
+          <button data-id="204" id="save-res-btn" class="w-full text-white font-medium py-3 rounded-xl text-sm" style="background:var(--coral);">Save Reservation · 保存预订</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== CLEANING TAB ========== -->
+    <section data-id="205" id="tab-cleaning" class="tab-content hidden">
+      <div data-id="206" class="flex flex-col md:flex-row gap-3 mb-5 items-start md:items-center justify-between">
+        <h2 data-id="207" class="text-lg font-semibold text-foreground-800">Weekly Cleaning Schedule · <span data-id="208" class="text-sm text-foreground-450">每周保洁安排</span></h2>
+        <button data-id="209" id="add-cleaning-btn" class="flex items-center gap-1.5 text-sm font-medium text-white px-4 py-2.5 rounded-xl whitespace-nowrap" style="background:var(--coral);">
+          <i data-id="210" data-lucide="plus" class="w-4 h-4"></i> Schedule Cleaning · 安排保洁
+        </button>
+      </div>
+
+      <!-- Calendar grid -->
+      <div data-id="211" class="bg-background-100 rounded-2xl p-4 mb-6 overflow-x-auto">
+        <div data-id="212" class="min-w-[700px]">
+          <div data-id="213" class="grid grid-cols-8 gap-px text-xs font-medium uppercase tracking-wide text-foreground-450 mb-2">
+            <div data-id="214" class="p-2">Property · 房源</div>
+            <div data-id="215" class="p-2 text-center">Mon 周一 24</div>
+            <div data-id="216" class="p-2 text-center">Tue 周二 25</div>
+            <div data-id="217" class="p-2 text-center">Wed 周三 26</div>
+            <div data-id="218" class="p-2 text-center">Thu 周四 27</div>
+            <div data-id="219" class="p-2 text-center">Fri 周五 28</div>
+            <div data-id="220" class="p-2 text-center">Sat 周六 29</div>
+            <div data-id="221" class="p-2 text-center">Sun 周日 30</div>
+          </div>
+          <div data-id="222" id="cleaning-grid" class="space-y-1"></div>
+        </div>
+      </div>
+
+      <!-- Checklist + Cleaners -->
+      <div data-id="223" class="two-col grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Cleaning Checklist -->
+        <div data-id="224" class="lg:col-span-2 bg-background-100 rounded-2xl p-5">
+          <h3 data-id="225" class="text-base font-semibold text-foreground-800 mb-4">Cleaning Tasks Checklist · <span data-id="226" class="text-sm text-foreground-450">保洁任务清单</span></h3>
+          <div data-id="227" id="cleaning-checklist" class="space-y-3"></div>
+        </div>
+        <!-- Cleaners Panel -->
+        <div data-id="228" class="bg-background-100 rounded-2xl p-5">
+          <h3 data-id="229" class="text-base font-semibold text-foreground-800 mb-4">Cleaners · <span data-id="230" class="text-sm text-foreground-450">保洁员</span></h3>
+          <div data-id="231" id="cleaners-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Schedule Cleaning Modal -->
+    <div data-id="232" id="add-cleaning-modal" class="modal-overlay fixed inset-0 bg-foreground-900/40 z-[56] flex items-center justify-center p-4">
+      <div data-id="233" class="bg-background-100 rounded-2xl w-full max-w-lg p-6">
+        <div data-id="234" class="flex items-center justify-between mb-5">
+          <h2 data-id="235" class="text-lg font-semibold text-foreground-800">Schedule Cleaning · <span data-id="236" class="text-sm text-foreground-450">安排保洁</span></h2>
+          <button data-id="237" id="close-add-cleaning" class="p-2 rounded-xl hover:bg-background-200"><i data-id="238" data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div data-id="239" class="space-y-4">
+          <div data-id="240"><label data-id="241" class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Property · 房源</label>
+            <select data-id="242" id="nc-property" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"><option data-id="243">Cozy Loft Downtown</option><option data-id="244">Beach House Retreat</option><option data-id="245">Mountain Cabin Getaway</option></select></div>
+          <div data-id="246" class="grid grid-cols-2 gap-3">
+            <div data-id="247"><label data-id="248" class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Date · 日期</label><input data-id="249" id="nc-date" type="date" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"></div>
+            <div data-id="250"><label data-id="251" class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Time · 时间</label><input data-id="252" id="nc-time" type="time" value="11:00" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"></div>
+          </div>
+          <div data-id="253"><label data-id="254" class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Cleaner · 保洁员</label>
+            <select data-id="255" id="nc-cleaner" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"><option data-id="256">Maria Garcia</option><option data-id="257">James Wilson</option><option data-id="258">Linda Chen</option></select></div>
+          <div data-id="259"><label data-id="260" class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Notes · 备注</label><textarea data-id="261" id="nc-notes" rows="2" placeholder="Additional notes · 补充说明..." class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"></textarea></div>
+          <button data-id="262" id="save-cleaning-btn" class="w-full text-white font-medium py-3 rounded-xl text-sm" style="background:var(--coral);">Schedule · 安排保洁</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== MESSAGES TAB ========== -->
+    <section data-id="263" id="tab-messages" class="tab-content hidden">
+      <div data-id="264" class="chat-split grid grid-cols-1 md:grid-cols-[320px_1fr] gap-0 bg-background-100 rounded-2xl overflow-hidden" style="height: calc(100vh - 200px); min-height:500px;">
+        <!-- Conversation List -->
+        <div data-id="265" class="border-r border-stroke-200/20 overflow-y-auto">
+          <div data-id="266" class="p-4 border-b border-stroke-200/20">
+            <div data-id="267" class="relative">
+              <i data-id="268" data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-foreground-400"></i>
+              <input data-id="269" id="msg-search" type="text" placeholder="Search conversations · 搜索对话..." class="w-full bg-background-200 rounded-xl pl-10 pr-4 py-2 text-sm">
+            </div>
+          </div>
+          <div data-id="270" id="conv-list" class="divide-y divide-stroke-200/20"></div>
+        </div>
+        <!-- Chat Thread -->
+        <div data-id="271" class="flex flex-col">
+          <div data-id="272" id="chat-header" class="p-4 border-b border-stroke-200/20 flex items-center gap-3">
+            <div data-id="273" class="w-9 h-9 rounded-full bg-accent-200 flex items-center justify-center text-sm font-semibold text-accent-600" id="chat-avatar">JF</div>
+            <div data-id="274">
+              <p data-id="275" class="text-sm font-semibold text-foreground-800" id="chat-name">Johnson Family</p>
+              <p data-id="276" class="text-xs text-foreground-450" id="chat-property">Cozy Loft Downtown</p>
+            </div>
+            <button data-id="277" id="templates-toggle" class="ml-auto p-2 rounded-xl hover:bg-background-200" title="Message Templates · 消息模板">
+              <i data-id="278" data-lucide="file-text" class="w-4 h-4 text-foreground-450"></i>
+            </button>
+          </div>
+          <!-- Templates Panel -->
+          <div data-id="279" id="templates-panel" class="hidden bg-accent-100 border-b border-stroke-200/20 p-3">
+            <p data-id="280" class="text-xs font-medium uppercase tracking-wide text-foreground-450 mb-2">Quick Templates · 快捷模板</p>
+            <div data-id="281" class="flex flex-wrap gap-2" id="template-chips"></div>
+          </div>
+          <div data-id="282" id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+          <!-- AI Suggestions -->
+          <div data-id="283" id="ai-suggestions" class="px-4 pb-2 flex flex-wrap gap-2"></div>
+          <!-- Input -->
+          <div data-id="284" class="p-4 border-t border-stroke-200/20">
+            <div data-id="285" class="flex gap-2">
+              <input data-id="286" id="msg-input" type="text" placeholder="Type a reply · 输入回复..." class="flex-1 bg-background-200 rounded-xl px-4 py-2.5 text-sm">
+              <button data-id="287" id="ai-reply-btn" class="px-3 py-2.5 rounded-xl text-sm font-medium bg-accent-150 flex items-center gap-1" style="color:var(--coral);" title="AI Generate Reply · AI智能回复">
+                <i data-id="288" data-lucide="sparkles" class="w-4 h-4"></i> <span data-id="289" class="hidden md:inline">Generate · AI回复</span>
+              </button>
+              <button data-id="290" id="send-msg-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-white flex items-center gap-1" style="background:var(--coral);">
+                <i data-id="291" data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== LISTINGS TAB ========== -->
+    <section data-id="292" id="tab-listings" class="tab-content hidden">
+      <div data-id="293" class="flex items-center justify-between mb-5">
+        <h2 data-id="294" class="text-lg font-semibold text-foreground-800">Your Properties · <span data-id="295" class="text-sm text-foreground-450">房源管理</span></h2>
+      </div>
+      <div data-id="296" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" id="listings-grid"></div>
+    </section>
+
+    <!-- Edit Listing Modal -->
+    <div data-id="297" id="edit-listing-modal" class="modal-overlay fixed inset-0 bg-foreground-900/40 z-[56] flex items-center justify-center p-4">
+      <div data-id="298" class="bg-background-100 rounded-2xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
+        <div data-id="299" class="flex items-center justify-between mb-5">
+          <h2 data-id="300" class="text-lg font-semibold text-foreground-800" id="edit-listing-title">Edit Listing · 编辑房源</h2>
+          <button data-id="301" id="close-edit-listing" class="p-2 rounded-xl hover:bg-background-200"><i data-id="302" data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div data-id="303" id="edit-listing-content"></div>
+      </div>
+    </div>
+
+    <!-- Pricing Modal -->
+    <div data-id="304" id="pricing-modal" class="modal-overlay fixed inset-0 bg-foreground-900/40 z-[56] flex items-center justify-center p-4">
+      <div data-id="305" class="bg-background-100 rounded-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+        <div data-id="306" class="flex items-center justify-between mb-5">
+          <h2 data-id="307" class="text-lg font-semibold text-foreground-800" id="pricing-title">Smart Pricing · 智能定价</h2>
+          <button data-id="308" id="close-pricing" class="p-2 rounded-xl hover:bg-background-200"><i data-id="309" data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div data-id="310" id="pricing-content"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer data-id="311" class="py-8 mt-auto text-center">
+    <p data-id="312" class="text-xs text-foreground-450">Made by Copilot</p>
+  </footer>
+
+  <script>
+    // ========== ICONS ==========
+    if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+      lucide.createIcons();
+    }
+
+    // ========== STATE ==========
+    const STORAGE_KEY = 'airbnb_ops_data';
+
+    const defaultTasks = [
+      { id: 1, text: 'Send check-in instructions · 发送入住说明 → Johnson 家庭', done: false },
+      { id: 2, text: 'Confirm cleaning for Unit 2 · 确认2号房保洁 → 11:00 AM', done: false },
+      { id: 3, text: 'Reply to parking inquiry · 回复停车问询', done: false },
+      { id: 4, text: 'Update pricing for Labor Day · 更新劳工节价格', done: false },
+      { id: 5, text: 'Review new review · 查看新评价 → Sarah M.', done: false }
+    ];
+
+    const defaultReservations = [
+      { id: 1, guest: 'Johnson Family', initials: 'JF', property: 'Cozy Loft Downtown', checkin: '2026-08-24', checkout: '2026-08-28', rate: 185, status: 'Confirmed', notes: 'Late check-in around 9pm · 约晚上9点入住', memberSince: 2019, reviews: 12 },
+      { id: 2, guest: 'Mike Chen', initials: 'MC', property: 'Mountain Cabin Getaway', checkin: '2026-08-24', checkout: '2026-08-27', rate: 240, status: 'Confirmed', notes: 'Bringing a small dog · 带小狗入住', memberSince: 2021, reviews: 5 },
+      { id: 3, guest: 'Sarah Martinez', initials: 'SM', property: 'Beach House Retreat', checkin: '2026-08-20', checkout: '2026-08-24', rate: 320, status: 'Active', notes: 'Checkout by 11am · 11点前退房', memberSince: 2018, reviews: 28 },
+      { id: 4, guest: 'David Kim', initials: 'DK', property: 'Cozy Loft Downtown', checkin: '2026-08-29', checkout: '2026-09-02', rate: 185, status: 'Confirmed', notes: 'Needs parking spot · 需要停车位', memberSince: 2020, reviews: 9 },
+      { id: 5, guest: 'Emily Watson', initials: 'EW', property: 'Beach House Retreat', checkin: '2026-08-25', checkout: '2026-08-30', rate: 320, status: 'Confirmed', notes: 'Anniversary trip · 周年纪念旅行', memberSince: 2022, reviews: 3 },
+      { id: 6, guest: 'Robert Taylor', initials: 'RT', property: 'Mountain Cabin Getaway', checkin: '2026-08-15', checkout: '2026-08-19', rate: 240, status: 'Completed', notes: '', memberSince: 2017, reviews: 34 },
+      { id: 7, guest: 'Lisa Anderson', initials: 'LA', property: 'Beach House Retreat', checkin: '2026-08-10', checkout: '2026-08-14', rate: 320, status: 'Completed', notes: 'Left great review · 留下了好评', memberSince: 2020, reviews: 15 },
+      { id: 8, guest: 'James Brown', initials: 'JB', property: 'Cozy Loft Downtown', checkin: '2026-08-22', checkout: '2026-08-23', rate: 185, status: 'Cancelled', notes: 'Flight cancelled · 航班取消', memberSince: 2023, reviews: 1 }
+    ];
+
+    const defaultConversations = [
+      { id: 1, guest: 'Johnson Family', initials: 'JF', property: 'Cozy Loft Downtown', unread: 1,
+        messages: [
+          { from: 'guest', text: 'Hi! We\'re so excited for our stay tonight. Is there any chance we could check in a bit early, around 1 PM? We\'re arriving from the airport.\n（你好！我们很期待今晚的入住。有没有可能提前到下午1点入住？我们从机场过来。）', time: '10:15 AM' },
+          { from: 'host', text: 'Welcome! I\'m excited to host you. Let me check if the cleaning crew can finish up a bit earlier. I\'ll get back to you shortly!\n（欢迎！我来确认一下保洁能否提前完成，稍后回复您！）', time: '10:32 AM' },
+          { from: 'guest', text: 'That would be amazing, thank you so much! Also, where can we park?\n（太好了，谢谢！另外，我们可以在哪里停车？）', time: '11:45 AM' }
+        ]
+      },
+      { id: 2, guest: 'Mike Chen', initials: 'MC', property: 'Mountain Cabin Getaway', unread: 1,
+        messages: [
+          { from: 'guest', text: 'Hey there! Quick question — what\'s the WiFi password at the cabin? I need to do some remote work during my stay.\n（你好！请问小木屋的WiFi密码是什么？我需要远程办公。）', time: '9:20 AM' },
+          { from: 'host', text: 'Great question! The WiFi network is "MountainCabin_5G" and the password is "BigBear2026". There\'s also a desk setup in the loft area that\'s perfect for working.\n（WiFi名称是"MountainCabin_5G"，密码是"BigBear2026"。阁楼有一张书桌很适合办公。）', time: '9:45 AM' },
+          { from: 'guest', text: 'Perfect, thanks! One more thing — is there a coffee maker?\n（太好了，谢谢！还有一个问题——有咖啡机吗？）', time: '12:10 PM' }
+        ]
+      },
+      { id: 3, guest: 'Sarah Martinez', initials: 'SM', property: 'Beach House Retreat', unread: 0,
+        messages: [
+          { from: 'guest', text: 'We had the most incredible stay! The sunset views from the deck were absolutely breathtaking. Thank you for such a lovely home.\n（住得非常开心！阳台上的日落美景令人叹为观止。谢谢这么美的房子。）', time: '8:30 AM' },
+          { from: 'host', text: 'Thank you so much, Sarah! It was a pleasure hosting you. I\'m so glad you enjoyed the sunsets — they really are special from that deck. We\'d love to have you back anytime! 🌅\n（非常感谢，Sarah！很高兴你喜欢那里的日落。欢迎随时再来！🌅）', time: '9:00 AM' }
+        ]
+      },
+      { id: 4, guest: 'David Kim', initials: 'DK', property: 'Cozy Loft Downtown', unread: 1,
+        messages: [
+          { from: 'guest', text: 'Hi! I\'m booked for Aug 29. I\'ll be driving — is there a parking spot included or do I need to find street parking? Also, how do I get the keys?\n（你好！我预订了8月29日。我会开车来——有停车位吗？还有怎么拿钥匙？）', time: '11:00 AM' }
+        ]
+      }
+    ];
+
+    const defaultListings = [
+      { id: 1, name: 'Cozy Loft Downtown', typeZh: '整套阁楼', location: 'Los Angeles, CA', type: 'Entire loft', rate: 185, weekendRate: 215, cleaningFee: 75, deposit: 200, rating: 4.92, reviews: 47, bookings: 134, responseRate: 98, active: true, maxGuests: 4, checkinTime: '3:00 PM', checkoutTime: '11:00 AM', amenities: ['wifi','parking','kitchen','ac','washer'], rules: 'No smoking. Quiet hours after 10pm.\n禁止吸烟。晚上10点后保持安静。', description: 'A charming loft in the heart of downtown LA with exposed brick walls and modern amenities.\n位于洛杉矶市中心的迷人阁楼，裸砖墙搭配现代设施。' },
+      { id: 2, name: 'Beach House Retreat', typeZh: '整套别墅', location: 'Santa Monica, CA', type: 'Entire house', rate: 320, weekendRate: 380, cleaningFee: 120, deposit: 500, rating: 4.87, reviews: 89, bookings: 201, responseRate: 96, active: true, maxGuests: 8, checkinTime: '4:00 PM', checkoutTime: '10:00 AM', amenities: ['wifi','parking','kitchen','ac','washer','pool'], rules: 'No parties. Respect neighbors. Pool hours 8am-9pm.\n禁止聚会。尊重邻居。泳池开放时间8am-9pm。', description: 'Stunning oceanfront retreat steps from the beach with panoramic sunset views.\n令人惊叹的海滨度假屋，步行即达海滩，尽享全景日落。' },
+      { id: 3, name: 'Mountain Cabin Getaway', typeZh: '整套木屋', location: 'Big Bear, CA', type: 'Entire cabin', rate: 240, weekendRate: 290, cleaningFee: 95, deposit: 300, rating: 4.95, reviews: 62, bookings: 98, responseRate: 99, active: true, maxGuests: 6, checkinTime: '3:00 PM', checkoutTime: '11:00 AM', amenities: ['wifi','kitchen','parking','fireplace'], rules: 'No smoking indoors. Please stack firewood after use.\n室内禁止吸烟。使用后请整理好木柴。', description: 'Rustic yet luxurious cabin nestled in the pines with a cozy fireplace and mountain views.\n坐落于松林中的质朴奢华小木屋，壁炉温馨，山景宜人。' }
+    ];
+
+    const defaultCleanings = [
+      { id: 1, property: 'Cozy Loft Downtown', day: 1, time: '11:00 AM', cleaner: 'Maria Garcia', status: 'Scheduled' },
+      { id: 2, property: 'Beach House Retreat', day: 0, time: '10:00 AM', cleaner: 'James Wilson', status: 'In Progress' },
+      { id: 3, property: 'Mountain Cabin Getaway', day: 3, time: '2:00 PM', cleaner: 'Linda Chen', status: 'Scheduled' },
+      { id: 4, property: 'Cozy Loft Downtown', day: 4, time: '11:00 AM', cleaner: 'Maria Garcia', status: 'Scheduled' },
+      { id: 5, property: 'Beach House Retreat', day: 5, time: '10:00 AM', cleaner: 'James Wilson', status: 'Scheduled' }
+    ];
+
+    const cleaners = [
+      { name: 'Maria Garcia', phone: '(310) 555-0142', email: 'maria.g@email.com', lastJob: 'Cozy Loft — Aug 22', avatar: 'MG' },
+      { name: 'James Wilson', phone: '(310) 555-0198', email: 'james.w@email.com', lastJob: 'Beach House — Aug 23', avatar: 'JW' },
+      { name: 'Linda Chen', phone: '(310) 555-0267', email: 'linda.c@email.com', lastJob: 'Mountain Cabin — Aug 20', avatar: 'LC' }
+    ];
+
+    const cleaningRooms = [
+      { room: 'Bedroom · 卧室', icon: 'bed-double', tasks: ['Change linens & pillowcases · 更换床单和枕套', 'Dust all surfaces · 擦拭所有台面', 'Vacuum carpet & mop floors · 吸尘和拖地', 'Check under bed · 检查床底'] },
+      { room: 'Bathroom · 浴室', icon: 'bath', tasks: ['Scrub toilet & sink · 清洁马桶和水槽', 'Clean mirrors & glass · 清洁镜子和玻璃', 'Restock toiletries & towels · 补充洗漱用品和毛巾', 'Mop floor · 拖地'] },
+      { room: 'Kitchen · 厨房', icon: 'cooking-pot', tasks: ['Wipe counters & backsplash · 擦拭台面和挡板', 'Clean all appliances · 清洁所有电器', 'Restock supplies & coffee · 补充用品和咖啡', 'Empty trash · 清空垃圾桶'] },
+      { room: 'Living Room · 客厅', icon: 'sofa', tasks: ['Vacuum & dust · 吸尘和除尘', 'Fluff pillows & fold throws · 整理靠枕和毯子', 'Organize remotes & guides · 整理遥控器和指南', 'Clean windows · 擦窗户'] }
+    ];
+
+    const templates = [
+      { label: 'Check-in Instructions · 入住说明', text: 'Welcome! Your check-in time is 3:00 PM. You\'ll find the lockbox on the front door — the code is 2468. WiFi info and house manual are on the kitchen counter. Enjoy your stay!\n（欢迎！入住时间为下午3点。前门密码锁密码是2468。WiFi信息和房屋手册在厨房台面上。祝您住得愉快！）' },
+      { label: 'House Rules · 房屋规则', text: 'Just a friendly reminder of our house rules: No smoking on the property, quiet hours are 10 PM – 8 AM, and please keep doors locked. Let me know if you have any questions!\n（友情提醒我们的房屋规则：禁止吸烟，安静时间为晚10点至早8点，请锁好门。如有任何问题请随时联系！）' },
+      { label: 'Check-out Reminder · 退房提醒', text: 'Hi! Just a reminder that check-out is at 11:00 AM tomorrow. Please start the dishwasher, take out trash, and leave keys on the counter. Thank you for staying with us!\n（您好！提醒您明天上午11点退房。请启动洗碗机、倒垃圾、把钥匙放在台面上。感谢您的入住！）' },
+      { label: 'Thank You · 感谢留言', text: 'Thank you so much for being a wonderful guest! We loved hosting you. If you have a moment, we\'d really appreciate a review. Hope to see you again soon! ⭐\n（非常感谢您成为如此棒的客人！如果方便的话，请留下评价。期待再次见到您！⭐）' }
+    ];
+
+    // Status translations
+    const statusZh = { 'Confirmed': '已确认', 'Active': '入住中', 'Completed': '已完成', 'Cancelled': '已取消', 'Scheduled': '已安排', 'In Progress': '进行中' };
+
+    // Load state
+    let state = {};
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) state = JSON.parse(saved);
+    } catch(e) {}
+
+    let tasks = state.tasks || JSON.parse(JSON.stringify(defaultTasks));
+    let reservations = state.reservations || JSON.parse(JSON.stringify(defaultReservations));
+    let conversations = state.conversations || JSON.parse(JSON.stringify(defaultConversations));
+    let listings = state.listings || JSON.parse(JSON.stringify(defaultListings));
+    let cleaningSchedule = state.cleaningSchedule || JSON.parse(JSON.stringify(defaultCleanings));
+    let cleaningCheckState = state.cleaningCheckState || {};
+    let activeConvId = 1;
+    let activeTab = 'dashboard';
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          tasks, reservations, conversations, listings, cleaningSchedule, cleaningCheckState
+        }));
+      } catch(e) {}
+      showToast('Saved ✓ · 已保存');
+    }
+
+    // ========== TOAST ==========
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      const m = document.getElementById('toast-msg');
+      m.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    // ========== TABS ==========
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tab)?.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn-nav').forEach(btn => {
+        if (btn.dataset.tab === tab) { btn.classList.add('tab-active'); btn.classList.remove('text-foreground-450'); }
+        else { btn.classList.remove('tab-active'); btn.classList.add('text-foreground-450'); }
+      });
+      if (tab === 'messages') renderConversations();
+      if (tab === 'listings') renderListings();
+      if (tab === 'cleaning') { renderCleaningGrid(); renderCleaningChecklist(); renderCleaners(); }
+      if (tab === 'reservations') renderReservations();
+    }
+
+    document.querySelectorAll('.tab-btn-nav').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // ========== MOBILE MENU ==========
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('mobile-menu').classList.remove('hidden'));
+    document.getElementById('mobile-menu-close').addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+
+    // ========== DASHBOARD: TASKS ==========
+    function renderTasks() {
+      const list = document.getElementById('task-list');
+      const doneCount = tasks.filter(t => t.done).length;
+      document.getElementById('tasks-count').textContent = `${doneCount}/${tasks.length} done · 已完成`;
+      list.innerHTML = tasks.map(t => `
+        <li class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-background-150 transition cursor-pointer group" data-task-id="${t.id}">
+          <div class="w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition ${t.done ? 'border-transparent' : 'border-stroke-300'}" style="${t.done ? 'background:var(--coral);border-color:var(--coral);' : ''}">
+            ${t.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+          </div>
+          <span class="text-sm flex-1 ${t.done ? 'task-done text-foreground-400' : 'text-foreground-700'}">${t.text}</span>
+          <button class="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-background-200 task-delete" data-del-id="${t.id}"><i data-lucide="trash-2" class="w-3.5 h-3.5 text-foreground-400"></i></button>
+        </li>
+      `).join('');
+      reInitIcons();
+      list.querySelectorAll('li').forEach(li => {
+        li.addEventListener('click', (e) => {
+          if (e.target.closest('.task-delete')) return;
+          const id = parseInt(li.dataset.taskId);
+          const task = tasks.find(t => t.id === id);
+          if (task) { task.done = !task.done; renderTasks(); saveState(); }
+        });
+      });
+      list.querySelectorAll('.task-delete').forEach(btn => {
+        btn.addEventListener('click', () => {
+          tasks = tasks.filter(t => t.id !== parseInt(btn.dataset.delId));
+          renderTasks(); saveState();
+        });
+      });
+    }
+
+    document.getElementById('add-task-btn').addEventListener('click', () => {
+      const inp = document.getElementById('new-task-input');
+      if (inp.value.trim()) {
+        tasks.push({ id: Date.now(), text: inp.value.trim(), done: false });
+        inp.value = '';
+        renderTasks(); saveState();
+      }
+    });
+    document.getElementById('new-task-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('add-task-btn').click();
+    });
+
+    // ========== DASHBOARD: DAY STRIP ==========
+    function renderDayStrip() {
+      const strip = document.getElementById('day-strip');
+      const days = ['Sun 日','Mon 一','Tue 二','Wed 三','Thu 四','Fri 五','Sat 六'];
+      const today = new Date(2026, 7, 24);
+      let html = '';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        const isToday = i === 0;
+        const dayEvents = getEventsForDate(d);
+        html += `
+          <div class="flex-shrink-0 w-[80px] rounded-xl p-3 text-center transition ${isToday ? 'text-white' : 'bg-background-200 hover:bg-background-250'}" style="${isToday ? 'background:var(--coral);' : ''}">
+            <p class="text-xs font-medium ${isToday ? 'text-white/80' : 'text-foreground-450'}">${days[d.getDay()]}</p>
+            <p class="text-lg font-bold ${isToday ? '' : 'text-foreground-800'}">${d.getDate()}</p>
+            <div class="flex justify-center gap-1 mt-1">
+              ${dayEvents.checkins > 0 ? `<span class="w-2 h-2 rounded-full ${isToday ? 'bg-white/70' : 'bg-system-green-400'}"></span>`.repeat(dayEvents.checkins) : ''}
+              ${dayEvents.checkouts > 0 ? `<span class="w-2 h-2 rounded-full ${isToday ? 'bg-white/40' : 'bg-accent-400'}"></span>`.repeat(dayEvents.checkouts) : ''}
+            </div>
+          </div>`;
+      }
+      strip.innerHTML = html;
+    }
+
+    function getEventsForDate(date) {
+      const ds = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+      let checkins = 0, checkouts = 0;
+      reservations.forEach(r => {
+        if (r.checkin === ds && r.status !== 'Cancelled') checkins++;
+        if (r.checkout === ds && r.status !== 'Cancelled') checkouts++;
+      });
+      return { checkins, checkouts };
+    }
+
+    // ========== DASHBOARD: REVENUE CHART ==========
+    function renderRevenueChart() {
+      const chart = document.getElementById('revenue-chart');
+      const revenues = [520, 745, 680, 610, 430, 780, 520];
+      const max = Math.max(...revenues);
+      chart.innerHTML = revenues.map((v, i) => {
+        const h = Math.max(8, (v / max) * 100);
+        return `<div class="flex-1 flex flex-col items-center justify-end gap-1 group cursor-pointer">
+          <span class="text-xs font-medium tabular-nums text-foreground-450 opacity-0 group-hover:opacity-100 transition">$${v}</span>
+          <div class="w-full bar-chart-bar relative" style="height:${h}%;background:var(--coral);max-width:48px;margin:0 auto;"></div>
+        </div>`;
+      }).join('');
+    }
+
+    // ========== RESERVATIONS ==========
+    function renderReservations() {
+      const tbody = document.getElementById('res-table-body');
+      const search = (document.getElementById('res-search')?.value || '').toLowerCase();
+      const propFilter = document.getElementById('res-filter-property')?.value || '';
+      const statusFilter = document.getElementById('res-filter-status')?.value || '';
+      let filtered = reservations.filter(r => {
+        if (search && !r.guest.toLowerCase().includes(search)) return false;
+        if (propFilter && r.property !== propFilter) return false;
+        if (statusFilter && r.status !== statusFilter) return false;
+        return true;
+      });
+      const statusColors = { Confirmed: 'bg-system-green-200 text-system-green-550', Active: 'bg-system-blue-200 text-system-blue-550', Completed: 'bg-background-200 text-foreground-450', Cancelled: 'bg-system-red-200 text-system-red-550' };
+      tbody.innerHTML = filtered.map(r => {
+        const nights = Math.max(1, Math.round((new Date(r.checkout) - new Date(r.checkin)) / 86400000));
+        const revenue = nights * r.rate;
+        return `<tr class="hover:bg-background-150 transition">
+          <td class="px-4 py-3"><div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-full bg-accent-200 flex items-center justify-center text-xs font-semibold text-accent-600">${r.initials}</div><span class="font-medium text-foreground-800">${r.guest}</span></div></td>
+          <td class="px-4 py-3 text-foreground-600">${r.property}</td>
+          <td class="px-4 py-3 text-foreground-600 tabular-nums">${formatDateShort(r.checkin)}</td>
+          <td class="px-4 py-3 text-foreground-600 tabular-nums">${formatDateShort(r.checkout)}</td>
+          <td class="px-4 py-3 text-right tabular-nums text-foreground-700">${nights}</td>
+          <td class="px-4 py-3 text-right tabular-nums font-medium text-foreground-800">$${revenue.toLocaleString()}</td>
+          <td class="px-4 py-3 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-medium ${statusColors[r.status]}">${r.status} · ${statusZh[r.status] || r.status}</span></td>
+          <td class="px-4 py-3 text-center"><div class="flex items-center justify-center gap-1"><button class="res-msg-btn p-1.5 rounded-lg hover:bg-background-200" data-res-id="${r.id}" title="Message · 发消息"><i data-lucide="message-circle" class="w-4 h-4 text-foreground-450"></i></button><button class="res-detail-btn p-1.5 rounded-lg hover:bg-background-200" data-res-id="${r.id}" title="Details · 详情"><i data-lucide="eye" class="w-4 h-4 text-foreground-450"></i></button></div></td>
+        </tr>`;
+      }).join('');
+      reInitIcons();
+      tbody.querySelectorAll('.res-detail-btn').forEach(btn => {
+        btn.addEventListener('click', () => showResDetail(parseInt(btn.dataset.resId)));
+      });
+      tbody.querySelectorAll('.res-msg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = reservations.find(x => x.id === parseInt(btn.dataset.resId));
+          if (r) {
+            const c = conversations.find(x => x.guest === r.guest);
+            if (c) { activeConvId = c.id; switchTab('messages'); }
+            else showToast('No conversation found · 未找到对话');
+          }
+        });
+      });
+    }
+
+    function formatDateShort(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    ['res-search', 'res-filter-property', 'res-filter-status'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', renderReservations);
+      document.getElementById(id)?.addEventListener('change', renderReservations);
+    });
+
+    function showResDetail(id) {
+      const r = reservations.find(x => x.id === id);
+      if (!r) return;
+      const nights = Math.max(1, Math.round((new Date(r.checkout) - new Date(r.checkin)) / 86400000));
+      const revenue = nights * r.rate;
+      const statusColors = { Confirmed: 'bg-system-green-200 text-system-green-550', Active: 'bg-system-blue-200 text-system-blue-550', Completed: 'bg-background-200 text-foreground-450', Cancelled: 'bg-system-red-200 text-system-red-550' };
+      document.getElementById('res-detail-content').innerHTML = `
+        <div class="text-center mb-5">
+          <div class="w-16 h-16 rounded-full bg-accent-200 flex items-center justify-center text-xl font-bold text-accent-600 mx-auto mb-3">${r.initials}</div>
+          <h3 class="text-base font-semibold text-foreground-800">${r.guest}</h3>
+          <p class="text-xs text-foreground-450">Member since · 会员自 ${r.memberSince} · ${r.reviews} reviews · 条评价</p>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-medium mt-2 ${statusColors[r.status]}">${r.status} · ${statusZh[r.status] || r.status}</span>
+        </div>
+        <div class="space-y-3 mb-5">
+          <div class="flex justify-between text-sm"><span class="text-foreground-450">Property · 房源</span><span class="font-medium text-foreground-800">${r.property}</span></div>
+          <div class="flex justify-between text-sm"><span class="text-foreground-450">Check-in · 入住</span><span class="font-medium text-foreground-800 tabular-nums">${formatDateShort(r.checkin)}</span></div>
+          <div class="flex justify-between text-sm"><span class="text-foreground-450">Check-out · 退房</span><span class="font-medium text-foreground-800 tabular-nums">${formatDateShort(r.checkout)}</span></div>
+          <div class="flex justify-between text-sm"><span class="text-foreground-450">Nights · 晚数</span><span class="font-medium text-foreground-800 tabular-nums">${nights}</span></div>
+          <div class="flex justify-between text-sm"><span class="text-foreground-450">Nightly Rate · 每晚价格</span><span class="font-medium text-foreground-800 tabular-nums">$${r.rate}</span></div>
+          <div class="flex justify-between text-sm border-t border-stroke-200/20 pt-3"><span class="font-medium text-foreground-700">Total Payout · 总收入</span><span class="font-bold text-foreground-900 tabular-nums">$${revenue.toLocaleString()}</span></div>
+          ${r.notes ? `<div class="bg-accent-100 rounded-xl p-3"><p class="text-xs font-medium uppercase tracking-wide text-foreground-450 mb-1">Special Requests · 特殊需求</p><p class="text-sm text-foreground-700">${r.notes}</p></div>` : ''}
+        </div>
+        <div class="space-y-2">
+          <button class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium text-white" style="background:var(--coral);"><i data-lucide="message-circle" class="w-4 h-4"></i> Send Message · 发消息</button>
+          <button class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium bg-system-green-200 text-system-green-550"><i data-lucide="check-circle" class="w-4 h-4"></i> Mark Cleaned · 标记已清洁</button>
+          <button class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium bg-system-red-200 text-system-red-550"><i data-lucide="flag" class="w-4 h-4"></i> Flag Issue · 标记问题</button>
+        </div>
+      `;
+      document.getElementById('res-detail-panel').classList.add('open');
+      document.getElementById('res-detail-overlay').classList.add('active');
+      reInitIcons();
+    }
+
+    document.getElementById('close-res-detail').addEventListener('click', closeResDetail);
+    document.getElementById('res-detail-overlay').addEventListener('click', closeResDetail);
+    function closeResDetail() {
+      document.getElementById('res-detail-panel').classList.remove('open');
+      document.getElementById('res-detail-overlay').classList.remove('active');
+    }
+
+    // Add Reservation Modal
+    document.getElementById('add-res-btn').addEventListener('click', () => document.getElementById('add-res-modal').classList.add('active'));
+    document.getElementById('close-add-res').addEventListener('click', () => document.getElementById('add-res-modal').classList.remove('active'));
+    document.getElementById('save-res-btn').addEventListener('click', () => {
+      const name = document.getElementById('nr-name').value.trim();
+      if (!name) return showToast('Please enter a guest name · 请输入宾客姓名');
+      const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+      reservations.push({
+        id: Date.now(), guest: name, initials, property: document.getElementById('nr-property').value,
+        checkin: document.getElementById('nr-checkin').value, checkout: document.getElementById('nr-checkout').value,
+        rate: parseInt(document.getElementById('nr-rate').value) || 185, status: 'Confirmed',
+        notes: document.getElementById('nr-notes').value, memberSince: 2026, reviews: 0
+      });
+      document.getElementById('add-res-modal').classList.remove('active');
+      renderReservations(); saveState();
+      showToast('Reservation added ✓ · 预订已添加');
+    });
+
+    // ========== CLEANING ==========
+    function renderCleaningGrid() {
+      const grid = document.getElementById('cleaning-grid');
+      const properties = ['Cozy Loft Downtown', 'Beach House Retreat', 'Mountain Cabin Getaway'];
+      const statusBg = { 'Scheduled': 'bg-system-yellow-100 text-system-yellow-600 border border-system-yellow-300', 'In Progress': 'bg-system-blue-200 text-system-blue-550', 'Completed': 'bg-system-green-200 text-system-green-550' };
+      grid.innerHTML = properties.map(prop => {
+        return `<div class="grid grid-cols-8 gap-px bg-background-200 rounded-xl overflow-hidden">
+          <div class="bg-background-100 p-2.5 text-xs font-medium text-foreground-700 flex items-center">${prop.split(' ').slice(0,2).join(' ')}</div>
+          ${[...Array(7)].map((_, d) => {
+            const cl = cleaningSchedule.find(c => c.property === prop && c.day === d);
+            if (cl) {
+              return `<div class="bg-background-100 p-1"><div class="rounded-lg p-2 text-xs ${statusBg[cl.status]} cursor-pointer cleaning-card" data-clean-id="${cl.id}"><p class="font-medium">${cl.time}</p><p class="opacity-75 truncate">${cl.cleaner.split(' ')[0]}</p><p class="text-[10px] font-medium uppercase mt-0.5">${cl.status} · ${statusZh[cl.status]}</p></div></div>`;
+            }
+            return '<div class="bg-background-100 p-1"></div>';
+          }).join('')}
+        </div>`;
+      }).join('');
+      grid.querySelectorAll('.cleaning-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const cl = cleaningSchedule.find(c => c.id === parseInt(card.dataset.cleanId));
+          if (cl) {
+            const statuses = ['Scheduled', 'In Progress', 'Completed'];
+            const idx = statuses.indexOf(cl.status);
+            cl.status = statuses[(idx + 1) % 3];
+            renderCleaningGrid(); saveState();
+            showToast(`Status: ${cl.status} · ${statusZh[cl.status]}`);
+          }
+        });
+      });
+    }
+
+    function renderCleaningChecklist() {
+      const container = document.getElementById('cleaning-checklist');
+      container.innerHTML = cleaningRooms.map((room, ri) => {
+        const totalTasks = room.tasks.length;
+        const doneTasks = room.tasks.filter((_, ti) => cleaningCheckState[`${ri}-${ti}`]).length;
+        const pct = Math.round((doneTasks / totalTasks) * 100);
+        return `<div class="bg-background-150 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-3 cursor-pointer clean-room-toggle" data-room="${ri}">
+            <div class="flex items-center gap-2">
+              <i data-lucide="${room.icon}" class="w-4 h-4 text-foreground-450"></i>
+              <span class="text-sm font-semibold text-foreground-800">${room.room}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-foreground-450 tabular-nums">${pct}%</span>
+              <div class="w-16 h-1.5 bg-background-250 rounded-full"><div class="h-1.5 rounded-full progress-bar-fill" style="width:${pct}%;background:var(--coral);"></div></div>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-foreground-400 clean-chevron" data-room="${ri}"></i>
+            </div>
+          </div>
+          <div class="space-y-2 clean-room-tasks" data-room="${ri}" style="display:none;">
+            ${room.tasks.map((task, ti) => {
+              const checked = cleaningCheckState[`${ri}-${ti}`];
+              return `<label class="flex items-center gap-2.5 cursor-pointer group">
+                <input type="checkbox" class="clean-check sr-only" data-ri="${ri}" data-ti="${ti}" ${checked ? 'checked' : ''}>
+                <div class="w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 transition ${checked ? 'border-transparent' : 'border-stroke-300 group-hover:border-accent-300'}" style="${checked ? 'background:var(--coral);border-color:var(--coral);' : ''}">
+                  ${checked ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </div>
+                <span class="text-sm ${checked ? 'task-done text-foreground-400' : 'text-foreground-700'}">${task}</span>
+              </label>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('');
+      reInitIcons();
+      container.querySelectorAll('.clean-room-toggle').forEach(tog => {
+        tog.addEventListener('click', () => {
+          const tasks = container.querySelector(`.clean-room-tasks[data-room="${tog.dataset.room}"]`);
+          tasks.style.display = tasks.style.display === 'none' ? 'block' : 'none';
+        });
+      });
+      container.querySelectorAll('.clean-check').forEach(cb => {
+        cb.addEventListener('change', () => {
+          cleaningCheckState[`${cb.dataset.ri}-${cb.dataset.ti}`] = cb.checked;
+          renderCleaningChecklist(); saveState();
+        });
+      });
+    }
+
+    function renderCleaners() {
+      const list = document.getElementById('cleaners-list');
+      list.innerHTML = cleaners.map(c => `
+        <div class="flex items-center gap-3 p-3 bg-background-150 rounded-xl">
+          <div class="w-10 h-10 rounded-full bg-accent-200 flex items-center justify-center text-sm font-semibold text-accent-600 flex-shrink-0">${c.avatar}</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-foreground-800">${c.name}</p>
+            <p class="text-xs text-foreground-450 truncate">${c.lastJob}</p>
+          </div>
+          <button class="cleaner-contact p-2 rounded-xl hover:bg-background-200" data-phone="${c.phone}" title="Contact · 联系"><i data-lucide="phone" class="w-4 h-4 text-foreground-450"></i></button>
+        </div>
+      `).join('');
+      reInitIcons();
+      list.querySelectorAll('.cleaner-contact').forEach(btn => {
+        btn.addEventListener('click', () => showToast(`Call · 拨打: ${btn.dataset.phone}`));
+      });
+    }
+
+    // Schedule Cleaning Modal
+    document.getElementById('add-cleaning-btn').addEventListener('click', () => document.getElementById('add-cleaning-modal').classList.add('active'));
+    document.getElementById('close-add-cleaning').addEventListener('click', () => document.getElementById('add-cleaning-modal').classList.remove('active'));
+    document.getElementById('save-cleaning-btn').addEventListener('click', () => {
+      const dateVal = document.getElementById('nc-date').value;
+      if (!dateVal) return showToast('Please select a date · 请选择日期');
+      const d = new Date(dateVal + 'T00:00:00');
+      const monday = new Date(2026, 7, 24);
+      const dayIdx = Math.round((d - monday) / 86400000);
+      if (dayIdx < 0 || dayIdx > 6) return showToast('Please select a date this week · 请选择本周日期');
+      const timeVal = document.getElementById('nc-time').value;
+      const h = parseInt(timeVal.split(':')[0]);
+      const m = timeVal.split(':')[1];
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const h12 = h > 12 ? h - 12 : (h === 0 ? 12 : h);
+      cleaningSchedule.push({
+        id: Date.now(), property: document.getElementById('nc-property').value,
+        day: dayIdx, time: `${h12}:${m} ${ampm}`,
+        cleaner: document.getElementById('nc-cleaner').value, status: 'Scheduled'
+      });
+      document.getElementById('add-cleaning-modal').classList.remove('active');
+      renderCleaningGrid(); saveState();
+      showToast('Cleaning scheduled ✓ · 保洁已安排');
+    });
+
+    // ========== MESSAGES ==========
+    function renderConversations() {
+      const list = document.getElementById('conv-list');
+      const search = (document.getElementById('msg-search')?.value || '').toLowerCase();
+      const filtered = conversations.filter(c => !search || c.guest.toLowerCase().includes(search));
+      list.innerHTML = filtered.map(c => {
+        const last = c.messages[c.messages.length - 1];
+        const isActive = c.id === activeConvId;
+        const preview = (last?.text || '').split('\n')[0].slice(0, 50);
+        return `<div class="conv-item p-4 cursor-pointer hover:bg-background-150 transition flex gap-3 ${isActive ? 'bg-accent-100' : ''}" data-conv-id="${c.id}">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0 ${isActive ? 'bg-accent-400 text-white' : 'bg-accent-200 text-accent-600'}">${c.initials}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-baseline">
+              <p class="text-sm font-semibold text-foreground-800 truncate">${c.guest}</p>
+              <span class="text-[10px] text-foreground-400 flex-shrink-0 ml-2">${last?.time || ''}</span>
+            </div>
+            <p class="text-xs text-foreground-450 truncate">${c.property}</p>
+            <p class="text-xs text-foreground-400 truncate mt-0.5">${preview}...</p>
+          </div>
+          ${c.unread > 0 ? `<span class="unread-badge text-[10px] font-bold text-white rounded-full px-1.5 self-center flex-shrink-0" style="background:var(--coral);">${c.unread}</span>` : ''}
+        </div>`;
+      }).join('');
+      list.querySelectorAll('.conv-item').forEach(item => {
+        item.addEventListener('click', () => {
+          activeConvId = parseInt(item.dataset.convId);
+          renderConversations();
+          renderChat();
+        });
+      });
+      renderChat();
+    }
+
+    function renderChat() {
+      const conv = conversations.find(c => c.id === activeConvId);
+      if (!conv) return;
+      conv.unread = 0;
+      document.getElementById('chat-avatar').textContent = conv.initials;
+      document.getElementById('chat-name').textContent = conv.guest;
+      document.getElementById('chat-property').textContent = conv.property;
+      const msgs = document.getElementById('chat-messages');
+      msgs.innerHTML = conv.messages.map(m => `
+        <div class="flex ${m.from === 'host' ? 'justify-end' : 'justify-start'}">
+          <div class="${m.from === 'host' ? 'chat-bubble-host' : 'chat-bubble-guest'} px-4 py-2.5 max-w-[80%]">
+            <p class="text-sm whitespace-pre-line">${m.text}</p>
+            <p class="text-[10px] mt-1 ${m.from === 'host' ? 'text-white/60' : 'text-foreground-400'}">${m.time}</p>
+          </div>
+        </div>
+      `).join('');
+      msgs.scrollTop = msgs.scrollHeight;
+      renderAISuggestions();
+    }
+
+    function renderAISuggestions() {
+      const conv = conversations.find(c => c.id === activeConvId);
+      if (!conv) return;
+      const last = conv.messages[conv.messages.length - 1];
+      const container = document.getElementById('ai-suggestions');
+      if (!last || last.from === 'host') { container.innerHTML = ''; return; }
+      const suggestions = getSuggestions(conv);
+      container.innerHTML = suggestions.map(s => `<button class="chip px-3 py-1.5 rounded-full text-xs font-medium bg-accent-100 text-accent-600 border border-accent-200">${s}</button>`).join('');
+      container.querySelectorAll('.chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.getElementById('msg-input').value = chip.textContent;
+        });
+      });
+    }
+
+    function getSuggestions(conv) {
+      const last = conv.messages[conv.messages.length - 1]?.text?.toLowerCase() || '';
+      if (last.includes('check in') || last.includes('check-in') || last.includes('early') || last.includes('入住')) return ['Check-in is at 3PM 🏠 入住时间下午3点', 'Let me check if early check-in is possible! 我来确认能否提前入住！', 'I\'ll do my best! 我会尽力安排！'];
+      if (last.includes('wifi') || last.includes('password') || last.includes('internet') || last.includes('密码')) return ['WiFi password: AirbnbGuest123 📶', 'WiFi details are in the house manual! WiFi信息在房屋手册里！', 'I\'ll text you the WiFi info. 我发给您WiFi信息。'];
+      if (last.includes('park') || last.includes('garage') || last.includes('car') || last.includes('停车')) return ['Free parking in driveway 🚗 车道免费停车', 'Street parking available. 路边可以停车。', 'I\'ll send parking instructions! 我发送停车指南！'];
+      if (last.includes('thank') || last.includes('amazing') || last.includes('wonderful') || last.includes('谢谢')) return ['Thank you for staying! ⭐ 感谢入住！', 'We\'d love to have you back! 欢迎再来！', 'A review would mean so much! 期待您的评价！'];
+      if (last.includes('coffee') || last.includes('kitchen') || last.includes('supplies') || last.includes('咖啡')) return ['Yes, there\'s a coffee maker! ☕ 有咖啡机！', 'Kitchen is fully stocked! 厨房设备齐全！', 'You\'ll find everything you need! 应有尽有！'];
+      return ['Thanks for reaching out! 感谢联系！', 'Let me get back to you shortly. 稍后回复您。', 'Happy to help! 😊 乐意效劳！'];
+    }
+
+    // Send Message
+    document.getElementById('send-msg-btn').addEventListener('click', sendMessage);
+    document.getElementById('msg-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+    function sendMessage() {
+      const inp = document.getElementById('msg-input');
+      if (!inp.value.trim()) return;
+      const conv = conversations.find(c => c.id === activeConvId);
+      if (!conv) return;
+      const now = new Date(2026, 7, 24, 12, 48);
+      const h = now.getHours(); const m = now.getMinutes();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const h12 = h > 12 ? h - 12 : h;
+      conv.messages.push({ from: 'host', text: inp.value.trim(), time: `${h12}:${String(m).padStart(2,'0')} ${ampm}` });
+      inp.value = '';
+      renderChat(); saveState();
+      showToast('Message sent ✓ · 消息已发送');
+    }
+
+    // AI Reply Generation
+    document.getElementById('ai-reply-btn').addEventListener('click', async () => {
+      const conv = conversations.find(c => c.id === activeConvId);
+      if (!conv) return;
+      const btn = document.getElementById('ai-reply-btn');
+      const inp = document.getElementById('msg-input');
+      const lastGuestMsg = [...conv.messages].reverse().find(m => m.from === 'guest');
+      if (!lastGuestMsg) { showToast('No guest message to reply to · 没有需要回复的消息'); return; }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="skeleton-pulse">Thinking · 思考中...</span>';
+
+      try {
+        if (window.AppSDK?.ai?.chat) {
+          const res = await AppSDK.ai.chat({
+            messages: [
+              { role: 'system', content: 'You are a friendly, professional Airbnb host replying to a guest message. Keep replies warm, helpful, concise (2-3 sentences max). Include relevant details. Do not use markdown formatting. Write the reply in English first, then add a Chinese translation on a new line in parentheses.' },
+              { role: 'user', content: `Guest "${conv.guest}" is staying at "${conv.property}". Their message: "${lastGuestMsg.text}". Write a bilingual host reply (English + Chinese).` }
+            ]
+          });
+          inp.value = res.content;
+        } else {
+          inp.value = getSuggestions(conv)[0] || 'Thanks for your message! Let me look into that for you.\n（感谢您的消息！我来帮您处理。）';
+        }
+      } catch (e) {
+        inp.value = 'Thanks for your message! I\'ll get right on that for you.\n（感谢您的消息！我马上帮您处理。）';
+        showToast('AI unavailable — used template · AI不可用，已使用模板');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i> <span class="hidden md:inline">Generate · AI回复</span>';
+        reInitIcons();
+      }
+    });
+
+    // Message Search
+    document.getElementById('msg-search').addEventListener('input', renderConversations);
+
+    // Templates
+    document.getElementById('templates-toggle').addEventListener('click', () => {
+      const panel = document.getElementById('templates-panel');
+      panel.classList.toggle('hidden');
+    });
+
+    function renderTemplateChips() {
+      const container = document.getElementById('template-chips');
+      container.innerHTML = templates.map((t, i) => `<button class="template-chip chip px-3 py-1.5 rounded-full text-xs font-medium bg-background-100 text-foreground-700 border border-stroke-200/30" data-idx="${i}">${t.label}</button>`).join('');
+      container.querySelectorAll('.template-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.getElementById('msg-input').value = templates[parseInt(chip.dataset.idx)].text;
+          document.getElementById('templates-panel').classList.add('hidden');
+        });
+      });
+    }
+    renderTemplateChips();
+
+    // ========== LISTINGS ==========
+    function renderListings() {
+      const grid = document.getElementById('listings-grid');
+      const amenityIcons = { wifi: 'wifi', parking: 'car', kitchen: 'cooking-pot', ac: 'snowflake', washer: 'washing-machine', pool: 'waves', gym: 'dumbbell', fireplace: 'flame' };
+      const amenityLabelsZh = { wifi:'WiFi 无线网', parking:'Parking 停车位', kitchen:'Kitchen 厨房', ac:'AC 空调', washer:'Washer 洗衣机', pool:'Pool 泳池', gym:'Gym 健身房', fireplace:'Fireplace 壁炉' };
+      const gradients = [
+        'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+        'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)',
+        'linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%)'
+      ];
+      grid.innerHTML = listings.map((l, idx) => `
+        <div class="bg-background-100 rounded-2xl overflow-hidden">
+          <div class="h-40 flex items-center justify-center relative" style="background:${gradients[idx % 3]};">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <div class="absolute top-3 right-3">
+              <div class="toggle-switch ${l.active ? 'active' : ''}" style="background:${l.active ? 'var(--coral)' : '#cfc9c5'};" data-listing-id="${l.id}" data-field="toggle">
+                <div class="toggle-knob"></div>
+              </div>
+            </div>
+            <span class="absolute top-3 left-3 text-xs font-medium px-2.5 py-1 rounded-full ${l.active ? 'bg-system-green-200 text-system-green-550' : 'bg-background-200 text-foreground-450'}">${l.active ? 'Active · 在线' : 'Paused · 暂停'}</span>
+          </div>
+          <div class="p-5">
+            <h3 class="text-base font-semibold text-foreground-800">${l.name}</h3>
+            <p class="text-xs text-foreground-450 mt-0.5"><i data-lucide="map-pin" class="w-3 h-3 inline"></i> ${l.location} · ${l.type} · ${l.typeZh || ''}</p>
+            <div class="flex items-center gap-2 mt-2">
+              <span class="text-sm font-medium" style="color:var(--coral);">★ ${l.rating}</span>
+              <span class="text-xs text-foreground-400">(${l.reviews} reviews · 条评价)</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-3">
+              <span class="text-lg font-bold text-foreground-900 tabular-nums">$${l.rate}</span>
+              <span class="text-xs text-foreground-450">/ night · 每晚</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+              <div class="bg-background-150 rounded-lg py-2"><p class="text-sm font-semibold text-foreground-800 tabular-nums">${l.bookings}</p><p class="text-[10px] text-foreground-450">Bookings<br>总预订</p></div>
+              <div class="bg-background-150 rounded-lg py-2"><p class="text-sm font-semibold text-foreground-800 tabular-nums">${l.rating}</p><p class="text-[10px] text-foreground-450">Avg Rating<br>平均评分</p></div>
+              <div class="bg-background-150 rounded-lg py-2"><p class="text-sm font-semibold text-foreground-800 tabular-nums">${l.responseRate}%</p><p class="text-[10px] text-foreground-450">Response<br>回复率</p></div>
+            </div>
+            <div class="flex gap-2 mt-4">
+              <button class="flex-1 py-2.5 rounded-xl text-xs font-medium text-white text-center" style="background:var(--coral);" data-listing-id="${l.id}" data-action="edit">Edit · 编辑</button>
+              <button class="flex-1 py-2.5 rounded-xl text-xs font-medium bg-background-200 text-foreground-700 text-center" data-listing-id="${l.id}" data-action="pricing">Pricing · 定价</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      reInitIcons();
+      // Toggle active
+      grid.querySelectorAll('.toggle-switch').forEach(sw => {
+        sw.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const l = listings.find(x => x.id === parseInt(sw.dataset.listingId));
+          if (l) { l.active = !l.active; renderListings(); saveState(); showToast(l.active ? 'Listing activated · 房源已上线' : 'Listing paused · 房源已暂停'); }
+        });
+      });
+      // Edit
+      grid.querySelectorAll('[data-action="edit"]').forEach(btn => {
+        btn.addEventListener('click', () => openEditListing(parseInt(btn.dataset.listingId)));
+      });
+      // Pricing
+      grid.querySelectorAll('[data-action="pricing"]').forEach(btn => {
+        btn.addEventListener('click', () => openPricing(parseInt(btn.dataset.listingId)));
+      });
+    }
+
+    function openEditListing(id) {
+      const l = listings.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById('edit-listing-title').textContent = `Edit: ${l.name} · 编辑房源`;
+      const amenitiesOptions = ['wifi','parking','kitchen','ac','washer','pool','gym','fireplace'];
+      const amenityLabels = { wifi:'WiFi 无线网', parking:'Parking 停车位', kitchen:'Kitchen 厨房', ac:'AC 空调', washer:'Washer 洗衣机', pool:'Pool 泳池', gym:'Gym 健身房', fireplace:'Fireplace 壁炉' };
+      document.getElementById('edit-listing-content').innerHTML = `
+        <div class="space-y-4">
+          <div><label class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Property Name · 房源名称</label><input id="el-name" type="text" value="${l.name}" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"></div>
+          <div><label class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Description · 描述</label><textarea id="el-desc" rows="3" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm">${l.description}</textarea></div>
+          <div><label class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Location · 位置</label><input id="el-location" type="text" value="${l.location}" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"></div>
+          <div><label class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Amenities · 设施</label>
+            <div class="flex flex-wrap gap-2">${amenitiesOptions.map(a => `<label class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition ${l.amenities.includes(a) ? 'bg-accent-200 text-accent-600' : 'bg-background-200 text-foreground-600'}"><input type="checkbox" class="sr-only el-amenity" value="${a}" ${l.amenities.includes(a) ? 'checked' : ''}>${amenityLabels[a]}</label>`).join('')}</div>
+          </div>
+          <div><label class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">House Rules · 房屋规则</label><textarea id="el-rules" rows="2" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm">${l.rules}</textarea></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Check-in Time · 入住时间</label>
+              <select id="el-checkin" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm">
+                ${['1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM'].map(t => `<option ${l.checkinTime === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select></div>
+            <div><label class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Check-out Time · 退房时间</label>
+              <select id="el-checkout" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm">
+                ${['9:00 AM','10:00 AM','11:00 AM','12:00 PM'].map(t => `<option ${l.checkoutTime === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Max Guests · 最多入住人数</label><input id="el-guests" type="number" value="${l.maxGuests}" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"></div>
+            <div><label class="text-xs font-medium uppercase tracking-wide text-foreground-450 block mb-1">Nightly Rate ($) · 每晚价格</label><input id="el-rate" type="number" value="${l.rate}" class="w-full bg-background-200 rounded-xl px-4 py-2.5 text-sm"></div>
+          </div>
+          <button id="save-edit-listing" class="w-full text-white font-medium py-3 rounded-xl text-sm" style="background:var(--coral);" data-lid="${l.id}">Save Changes · 保存更改</button>
+        </div>
+      `;
+      document.getElementById('edit-listing-modal').classList.add('active');
+      document.getElementById('save-edit-listing').addEventListener('click', () => {
+        l.name = document.getElementById('el-name').value;
+        l.description = document.getElementById('el-desc').value;
+        l.location = document.getElementById('el-location').value;
+        l.rules = document.getElementById('el-rules').value;
+        l.checkinTime = document.getElementById('el-checkin').value;
+        l.checkoutTime = document.getElementById('el-checkout').value;
+        l.maxGuests = parseInt(document.getElementById('el-guests').value) || l.maxGuests;
+        l.rate = parseInt(document.getElementById('el-rate').value) || l.rate;
+        l.amenities = [...document.querySelectorAll('.el-amenity:checked')].map(cb => cb.value);
+        document.getElementById('edit-listing-modal').classList.remove('active');
+        renderListings(); saveState();
+        showToast('Listing updated ✓ · 房源已更新');
+      });
+    }
+    document.getElementById('close-edit-listing').addEventListener('click', () => document.getElementById('edit-listing-modal').classList.remove('active'));
+
+    function openPricing(id) {
+      const l = listings.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById('pricing-title').textContent = `Pricing · 定价: ${l.name}`;
+      document.getElementById('pricing-content').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex justify-between items-center py-3 border-b border-stroke-200/20">
+            <div><p class="text-sm font-medium text-foreground-800">Base Nightly Rate · 基础每晚价格</p><p class="text-xs text-foreground-450">Standard weeknight price · 平日价格</p></div>
+            <div class="flex items-center gap-1"><span class="text-lg font-bold text-foreground-900 tabular-nums">$${l.rate}</span></div>
+          </div>
+          <div class="flex justify-between items-center py-3 border-b border-stroke-200/20">
+            <div><p class="text-sm font-medium text-foreground-800">Weekend Rate · 周末价格</p><p class="text-xs text-foreground-450">Fri–Sun markup · 周五至周日加价</p></div>
+            <div class="flex items-center gap-1"><span class="text-lg font-bold text-foreground-900 tabular-nums">$${l.weekendRate}</span><span class="text-xs text-system-green-550 font-medium">(+${Math.round(((l.weekendRate - l.rate) / l.rate) * 100)}%)</span></div>
+          </div>
+          <div class="flex justify-between items-center py-3 border-b border-stroke-200/20">
+            <div><p class="text-sm font-medium text-foreground-800">Cleaning Fee · 清洁费</p><p class="text-xs text-foreground-450">Per booking · 每次预订</p></div>
+            <span class="text-lg font-bold text-foreground-900 tabular-nums">$${l.cleaningFee}</span>
+          </div>
+          <div class="flex justify-between items-center py-3 border-b border-stroke-200/20">
+            <div><p class="text-sm font-medium text-foreground-800">Security Deposit · 安全押金</p><p class="text-xs text-foreground-450">Refundable · 可退还</p></div>
+            <span class="text-lg font-bold text-foreground-900 tabular-nums">$${l.deposit}</span>
+          </div>
+          <div class="bg-accent-100 rounded-xl p-4 space-y-3">
+            <h4 class="text-sm font-semibold text-foreground-800">Seasonal Adjustments · 季节性调整</h4>
+            <div class="flex justify-between text-sm"><span class="text-foreground-600">Summer Premium · 夏季加价 (Jun–Aug)</span><span class="font-medium text-system-green-550">+15%</span></div>
+            <div class="flex justify-between text-sm"><span class="text-foreground-600">Holiday Premium · 假期加价 (Dec–Jan)</span><span class="font-medium text-system-green-550">+25%</span></div>
+            <div class="flex justify-between text-sm"><span class="text-foreground-600">Last-Minute Discount · 临时折扣</span><span class="font-medium text-accent-450">-10%</span></div>
+            <div class="flex justify-between text-sm"><span class="text-foreground-600">Minimum Nights · 最少入住晚数</span><span class="font-medium text-foreground-800 tabular-nums">2</span></div>
+          </div>
+          <button class="w-full py-3 rounded-xl text-sm font-medium bg-background-200 text-foreground-700" id="close-pricing-save">Done · 完成</button>
+        </div>
+      `;
+      document.getElementById('pricing-modal').classList.add('active');
+      document.getElementById('close-pricing-save').addEventListener('click', () => document.getElementById('pricing-modal').classList.remove('active'));
+    }
+    document.getElementById('close-pricing').addEventListener('click', () => document.getElementById('pricing-modal').classList.remove('active'));
+
+    // ========== ADD PROPERTY ==========
+    document.getElementById('add-property-btn').addEventListener('click', () => showToast('Add property · 添加房源 — navigate to Listings tab · 请前往房源管理页面'));
+    document.getElementById('mob-add-prop')?.addEventListener('click', () => { document.getElementById('mobile-menu').classList.add('hidden'); showToast('Navigate to Listings tab · 请前往房源管理页面'); });
+    document.getElementById('notif-bell').addEventListener('click', () => showToast('3 notifications · 3条通知: 2 messages · 消息, 1 review · 评价'));
+
+    // ========== UTILITY ==========
+    function reInitIcons() {
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    // ========== INIT ==========
+    renderTasks();
+    renderDayStrip();
+    renderRevenueChart();
+    renderReservations();
+    renderConversations();
+    renderListings();
+    renderCleaningGrid();
+    renderCleaningChecklist();
+    renderCleaners();
+    reInitIcons();
+  </script>
+</body>
+</html>
